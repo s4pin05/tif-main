@@ -11,6 +11,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": { target: BACKEND, changeOrigin: false },
+      "/auth": { target: BACKEND, changeOrigin: false },
       "/oauth2": { target: BACKEND, changeOrigin: false },
       "/login/oauth2": { target: BACKEND, changeOrigin: false },
     },
