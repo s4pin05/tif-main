@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: tif
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      # Base de datos MySQL externa (Render no ofrece MySQL gestionado)
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # OAuth GitHub
+      - key: GH_CLIENT_ID
+        sync: false
+      - key: GH_CLIENT_SECRET
+        sync: false
+      # OAuth Google
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # JWT
+      - key: PRIVATE_KEY
+        sync: false
+      - key: USER_GENERATOR
+        value: UNIVERSIDAD-SEC
+      # App
+      - key: FRONTEND_URL
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ROLE
+        value: ADMIN
