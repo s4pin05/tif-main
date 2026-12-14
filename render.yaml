@@ -7,6 +7,8 @@ services:
     healthCheckPath: /
     envVars:
       # Base de datos MySQL externa (Render no ofrece MySQL gestionado)
+      - key: DB_URL
+        sync: false
       - key: DB_USERNAME
         sync: false
       - key: DB_PASSWORD
