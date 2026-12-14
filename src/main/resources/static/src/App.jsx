@@ -8,15 +8,42 @@ function getCookie(name) {
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const loginError = new URLSearchParams(window.location.search).get("error");
 
   useEffect(() => {
-    fetch("/api/me", { credentials: "include" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
-  }, []);
+    const controller = new AbortController();
+    let active = true;
+    const timeoutId = window.setTimeout(() => controller.abort(), 60000);
+
+    setLoading(true);
+    setLoadError(false);
+    fetch("/api/me", { credentials: "include", signal: controller.signal })
+      .then((res) => {
+        if (res.status === 401) return null;
+        if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+        return res.json();
+      })
+      .then((currentUser) => {
+        if (active) setUser(currentUser);
+      })
+      .catch(() => {
+        if (active) {
+          setUser(null);
+          setLoadError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [retryCount]);
 
   async function logout() {
     await fetch("/api/logout", {
@@ -31,6 +58,18 @@ export default function App() {
     return (
       <main className="card">
         <p className="muted">Cargando…</p>
+      </main>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="card">
+        <h1>Servicio no disponible</h1>
+        <p className="error">No se pudo conectar con el servidor. Puede estar iniciando o fuera de servicio.</p>
+        <button className="btn" onClick={() => setRetryCount((count) => count + 1)}>
+          Reintentar
+        </button>
       </main>
     );
   }
