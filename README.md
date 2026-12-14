@@ -795,6 +795,7 @@ La aplicación se despliega en dos partes:
 | Síntoma | Causa | Solución |
 |---|---|---|
 | Render falla al arrancar con `Could not resolve placeholder 'PRIVATE_KEY'` | Falta la variable | Definí `PRIVATE_KEY` |
+| `Connection refused` al conectar a MySQL | `DB_URL` sin definir (usa `localhost`) o base no accesible | Definí `DB_URL` con el host externo y probá `Test-NetConnection HOST -Port 3306` |
 | Render no conecta a la base | `DB_URL` con `localhost` o host privado | Usá el host público de tu proveedor |
 | `redirect_uri_mismatch` | `FRONTEND_URL` no coincide | Cargá el dominio exacto de Vercel, sin `/` final |
 | Login OK pero `/api/me` da 401 | El proxy de Vercel apunta a otro backend | Corregí la URL en `vercel.json` y redeploy |
