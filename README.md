@@ -718,7 +718,7 @@ curl.exe -s -X GET http://localhost:8080/api/productos `
 
 ### Despliegue en Render y Vercel
 
-- **Render** usa el `Dockerfile` de la raíz y requiere Java 21. Configurá `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `GH_CLIENT_ID`, `GH_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `PRIVATE_KEY` en las variables de entorno del servicio.
+- **Render** usa el `Dockerfile` de la raíz y requiere Java 21. Necesita un MySQL externo: Render no lo crea. En `DB_URL` poné una URL JDBC con el host público de tu proveedor, por ejemplo `jdbc:mysql://HOST:3306/BASE?serverTimezone=UTC`; no uses `localhost` ni `127.0.0.1`. El host debe aceptar conexiones desde Render. Configurá también `DB_USERNAME`, `DB_PASSWORD`, `GH_CLIENT_ID`, `GH_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `PRIVATE_KEY`.
 - **Vercel** debe usar la raíz del repositorio como *Root Directory*. El `vercel.json` raíz instala y compila el frontend alojado en `src/main/resources/static` y reenvía API y OAuth al backend `https://tif-lmjq.onrender.com`.
 - En Render, definí `FRONTEND_URL` con el dominio HTTPS asignado por Vercel. Configurá en GitHub y Google las URLs de callback `https://<dominio-vercel>/login/oauth2/code/github` y `https://<dominio-vercel>/login/oauth2/code/google`, respectivamente.
 

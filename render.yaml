@@ -6,7 +6,7 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /actuator/health
     envVars:
-      # Base de datos MySQL externa (Render no ofrece MySQL gestionado)
+      # MySQL externo obligatorio: DB_URL debe ser JDBC y accesible desde Render (no localhost).
       - key: DB_URL
         sync: false
       - key: DB_USERNAME
