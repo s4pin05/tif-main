@@ -3,9 +3,12 @@ package ar.edu.centro8.ps.tif.security.config;
 import java.io.IOException;
 import java.util.function.Supplier;
 
+import ar.edu.centro8.ps.tif.security.config.filter.JwtTokenValidator;
+import ar.edu.centro8.ps.tif.utils.JwtUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -14,6 +17,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
@@ -42,11 +46,13 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, JwtUtils jwtUtils) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/actuator/health", "/api/public/**").permitAll()
+                .requestMatchers("/actuator/health", "/api/public/**", "/error").permitAll()
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
+                // Login por usuario/contraseña que devuelve un JWT.
+                .requestMatchers("/auth/**").permitAll()
                 .anyRequest().authenticated())
             // Para una SPA: 401 en lugar de redirigir al login de Spring
             .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -57,10 +63,16 @@ public class SecurityConfig {
                 .logoutUrl("/api/logout")
                 .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler())
                 .deleteCookies("JSESSIONID"))
-            // CSRF con cookie legible por JS (patrón recomendado por Spring para SPA)
+            // CSRF con cookie legible por JS (patrón recomendado por Spring para SPA).
+            // El login por JWT y los clientes que mandan Authorization: Bearer no usan
+            // cookies de sesión, así que no necesitan token CSRF.
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
+                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
+                .ignoringRequestMatchers("/auth/**")
+                .ignoringRequestMatchers(request -> StringUtils.hasText(request.getHeader(HttpHeaders.AUTHORIZATION))))
+            // Valida el JWT del header Authorization y carga la autenticación.
+            .addFilterBefore(new JwtTokenValidator(jwtUtils), UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(new CsrfCookieFilter(), org.springframework.security.web.authentication.www.BasicAuthenticationFilter.class);
 
         return http.build();

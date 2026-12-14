@@ -1,0 +1,14 @@
+# Evita mandar al contexto de build archivos pesados o innecesarios.
+.git
+.gitignore
+.vscode
+.idea
+target
+docs
+bruno
+README.md
+*.log
+
+# Dependencias y salida del frontend (se compila en Vercel, no en la imagen).
+src/main/resources/static/node_modules
+src/main/resources/static/dist

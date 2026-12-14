@@ -6,10 +6,13 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.util.Date;
 import java.util.Map;
@@ -19,11 +22,25 @@ import java.util.stream.Collectors;
 @Component
 public class JwtUtils {
 
-    @Value("${security.jwt.private.key}")
-    private String privateKey;
+    private static final Logger log = LoggerFactory.getLogger(JwtUtils.class);
 
-    @Value("${security.jwt.user.generator}")
-    private String userGenerator;
+    private final String privateKey;
+    private final String userGenerator;
+
+    public JwtUtils(@Value("${security.jwt.private.key:}") String privateKey,
+                    @Value("${security.jwt.user.generator:UNIVERSIDAD-SEC}") String userGenerator) {
+        if (StringUtils.hasText(privateKey)) {
+            this.privateKey = privateKey;
+        } else {
+            // Permite arrancar en local sin configurar secretos. En producción
+            // siempre hay que definir PRIVATE_KEY para que los tokens sobrevivan
+            // a los reinicios (y para que la firma sea realmente secreta).
+            this.privateKey = UUID.randomUUID() + "-" + UUID.randomUUID();
+            log.warn("PRIVATE_KEY no está definida: se generó una clave JWT aleatoria. "
+                    + "Los tokens dejarán de ser válidos al reiniciar. Definí PRIVATE_KEY en producción.");
+        }
+        this.userGenerator = userGenerator;
+    }
 
     /**
      * Genera un token JWT firmado a partir de la autenticación del usuario.

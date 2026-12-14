@@ -1,36 +1,45 @@
+# Blueprint de Render para el backend (Spring Boot en Docker).
+# Al crear el servicio desde este archivo, Render pide los valores de las
+# variables con "sync: false" (no se guardan en el repositorio).
 services:
   - type: web
     name: tif
     runtime: docker
     plan: free
+    autoDeploy: true
     dockerfilePath: ./Dockerfile
     healthCheckPath: /actuator/health
     envVars:
-      # MySQL externo obligatorio: DB_URL debe ser JDBC y accesible desde Render (no localhost).
+      # Base de datos EXTERNA, accesible desde Render (no uses localhost).
+      # Acepta MySQL/MariaDB o PostgreSQL, por ejemplo:
+      #   jdbc:mysql://HOST:3306/DB?serverTimezone=UTC
+      #   jdbc:postgresql://HOST:5432/DB?sslmode=require
       - key: DB_URL
         sync: false
       - key: DB_USERNAME
         sync: false
       - key: DB_PASSWORD
         sync: false
-      # OAuth GitHub
+      # OAuth GitHub (opcional: si no lo definís, el botón se oculta)
       - key: GH_CLIENT_ID
         sync: false
       - key: GH_CLIENT_SECRET
         sync: false
-      # OAuth Google
+      # OAuth Google (opcional: si no lo definís, el botón se oculta)
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
-      # JWT
+      # JWT: obligatorio en producción (si falta se genera una clave aleatoria)
       - key: PRIVATE_KEY
         sync: false
       - key: USER_GENERATOR
         value: UNIVERSIDAD-SEC
-      # App
+      # URL pública del frontend en Vercel, sin barra final.
+      # Se usa para volver al frontend y para construir el redirect_uri de OAuth.
       - key: FRONTEND_URL
         sync: false
+      # El frontend se sirve por HTTPS (Vercel) -> cookie Secure.
       - key: COOKIE_SECURE
         value: "true"
       - key: ROLE

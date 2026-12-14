@@ -5,12 +5,28 @@ function getCookie(name) {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+const PROVIDER_LABELS = {
+  google: "Continuar con Google",
+  github: "Continuar con GitHub",
+};
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  // Si el backend no responde esta lista se ignora; los botones se muestran igual.
+  const [providers, setProviders] = useState(["google", "github"]);
   const loginError = new URLSearchParams(window.location.search).get("error");
+
+  useEffect(() => {
+    fetch("/api/public/providers", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.providers)) setProviders(data.providers);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,13 +96,17 @@ export default function App() {
         <h1>Iniciá sesión</h1>
         <p className="muted">Elegí un proveedor para continuar.</p>
         {loginError && <p className="error">No se pudo iniciar sesión. Probá de nuevo.</p>}
-        {/* Navegación completa (no fetch): el flujo OAuth2 necesita redirecciones del navegador */}
-        <a className="btn google" href="/oauth2/authorization/google">
-          Continuar con Google
-        </a>
-        <a className="btn github" href="/oauth2/authorization/github">
-          Continuar con GitHub
-        </a>
+        {providers.length === 0 && (
+          <p className="error">
+            No hay proveedores OAuth configurados. Definí GH_CLIENT_ID y/o GOOGLE_CLIENT_ID en el backend.
+          </p>
+        )}
+        {providers.map((provider) => (
+          // Navegación completa (no fetch): el flujo OAuth2 necesita redirecciones del navegador
+          <a key={provider} className={`btn ${provider}`} href={`/oauth2/authorization/${provider}`}>
+            {PROVIDER_LABELS[provider] ?? `Continuar con ${provider}`}
+          </a>
+        ))}
       </main>
     );
   }

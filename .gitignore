@@ -34,3 +34,14 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Frontend (Node/Vite) ###
+node_modules/
+src/main/resources/static/dist/
+
+### Vercel / variables de entorno locales ###
+.vercel/
+.env
+.env.*
+!.env.example
+

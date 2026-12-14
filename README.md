@@ -609,63 +609,66 @@ Long sumarCantidadComprometida(Long productoId, EstadoVenta estadoCancelada);
 
 ---
 
-## Configuración de MySQL
+## Configuración de la base de datos
 
-Archivo `src/main/resources/application.properties` (fragmento relevante):
+El backend funciona con **MySQL/MariaDB o PostgreSQL**. El driver se elige
+automáticamente a partir de la URL JDBC.
+
+Valores por defecto (pensados para desarrollo local, en `application.properties`):
 
 ```properties
-spring.application.name=tif
-
 spring.jpa.hibernate.ddl-auto=update
-spring.datasource.url=jdbc:mysql://localhost:3306/ventas_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/ventas_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
 spring.datasource.username=${DB_USERNAME:root}
 spring.datasource.password=${DB_PASSWORD:1234}
-spring.security.user.roles=${ROLE:ADMIN}
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
-spring.security.oauth2.client.registration.github.client-id=${GH_CLIENT_ID:}
-spring.security.oauth2.client.registration.github.client-secret=${GH_CLIENT_SECRET:}
-
-spring.security.oauth2.client.registration.google.client-id=${GOOGLE_CLIENT_ID:}
-spring.security.oauth2.client.registration.google.client-secret=${GOOGLE_CLIENT_SECRET:}
-
-security.jwt.private.key=${PRIVATE_KEY:}
-security.jwt.user.generator=${USER_GENERATOR:UNIVERSIDAD-SEC}
 ```
 
 ### Requisitos
 
 - JDK 21 o superior.
-- MySQL 8 en ejecución en `localhost:3306`.
+- MySQL 8 (o MariaDB) en ejecución en `localhost:3306`, **o** cualquier base
+  accesible mediante `DB_URL` (por ejemplo PostgreSQL en Render/Neon).
 - Usuario con permisos para crear la base `ventas_db` (o crearla previamente).
 
-### Ajustar credenciales
+### Cambiar credenciales o de motor
 
-Opción A: editar `spring.datasource.username` y `spring.datasource.password` en `application.properties`.
-
-### Secretos (OAuth y JWT)
-
-Las credenciales de GitHub/Google OAuth y la clave JWT **no se versionan**. Copiá `src/main/resources/application-secret.properties.example` a `src/main/resources/application-secret.properties`, completá tus valores y ese archivo queda ignorado por git. También podés definirlas como variables de entorno: `GH_CLIENT_ID`, `GH_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `PRIVATE_KEY`.
-
-Opción B: definir variables de entorno antes de ejecutar:
+Definí variables de entorno antes de arrancar:
 
 ```powershell
-$env:DB_USERNAME="root"
-$env:DB_PASSWORD="tu_password"
+$env:DB_URL="jdbc:postgresql://HOST:5432/DB?sslmode=require"
+$env:DB_USERNAME="usuario"
+$env:DB_PASSWORD="clave"
 .\mvnw.cmd spring-boot:run
 ```
 
 En Linux/macOS:
 
 ```bash
-export DB_USERNAME=root
-export DB_PASSWORD=tu_password
+export DB_URL="jdbc:postgresql://HOST:5432/DB?sslmode=require"
+export DB_USERNAME=usuario
+export DB_PASSWORD=clave
 ./mvnw spring-boot:run
 ```
 
+### Secretos (OAuth y JWT)
+
+Los secretos **no se versionan**. Copiá el archivo de ejemplo y completalo:
+
+```powershell
+Copy-Item src/main/resources/application-secret.properties.example src/main/resources/application-secret.properties
+```
+
+Ese archivo está en `.gitignore`. También podés usar variables de entorno:
+`GH_CLIENT_ID`, `GH_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+`PRIVATE_KEY`, `FRONTEND_URL` y `COOKIE_SECURE`.
+
+> Si `PRIVATE_KEY` no está definida, la aplicación arranca igual generando una
+> clave aleatoria (los JWT dejan de valer al reiniciar). En producción definila.
+
 ### Reiniciar la base de datos
 
-`ddl-auto=update` conserva los datos. Para recrear las tablas y volver a ejecutar la precarga:
+`ddl-auto=update` conserva los datos. Para recrear las tablas y volver a ejecutar
+la precarga:
 
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--spring.jpa.hibernate.ddl-auto=create"
@@ -699,9 +702,13 @@ En Linux/macOS:
 .\mvnw.cmd spring-boot:run
 ```
 
-La API queda disponible en `http://localhost:8080`.
+La API queda disponible en `http://localhost:8080`. La aplicación arranca sin
+configurar OAuth: en ese caso el frontend no muestra los botones de Google/GitHub.
 
-### 3. Obtener un token
+### 3. Login con usuario y contraseña (JWT)
+
+Usuarios precargados (`initData`): `admin`, `vendedor.lucia` y `comprador.sofia`,
+todos con contraseña `1234`.
 
 ```powershell
 curl.exe -s -X POST http://localhost:8080/auth/login `
@@ -716,11 +723,83 @@ curl.exe -s -X GET http://localhost:8080/api/productos `
   -H "Authorization: Bearer <PEGAR_jwt>"
 ```
 
-### Despliegue en Render y Vercel
+### 5. Frontend en desarrollo (Vite)
 
-- **Render** usa el `Dockerfile` de la raíz y requiere Java 21. Necesita un MySQL externo: Render no lo crea. En `DB_URL` poné una URL JDBC con el host público de tu proveedor, por ejemplo `jdbc:mysql://HOST:3306/BASE?serverTimezone=UTC`; no uses `localhost` ni `127.0.0.1`. El host debe aceptar conexiones desde Render. Configurá también `DB_USERNAME`, `DB_PASSWORD`, `GH_CLIENT_ID`, `GH_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `PRIVATE_KEY`.
-- **Vercel** debe usar la raíz del repositorio como *Root Directory*. El `vercel.json` raíz instala y compila el frontend alojado en `src/main/resources/static` y reenvía API y OAuth al backend `https://tif-lmjq.onrender.com`.
-- En Render, definí `FRONTEND_URL` con el dominio HTTPS asignado por Vercel. Configurá en GitHub y Google las URLs de callback `https://<dominio-vercel>/login/oauth2/code/github` y `https://<dominio-vercel>/login/oauth2/code/google`, respectivamente.
+```powershell
+Set-Location src/main/resources/static
+npm install
+npm run dev
+```
+
+Vite queda en `http://localhost:5173` y reenvía `/api`, `/auth`, `/oauth2` y
+`/login/oauth2` al backend en `http://localhost:8080` (ver `vite.config.js`).
+Para probar OAuth en local, registrá en Google/GitHub el callback
+`http://localhost:5173/login/oauth2/code/<google|github>` y mantené los dos
+procesos ejecutándose.
+
+---
+
+## Despliegue en Render y Vercel
+
+La aplicación se despliega en dos partes:
+
+- **Render** ejecuta el backend Spring Boot en un contenedor Docker.
+- **Vercel** publica el SPA de React y hace de proxy hacia Render.
+
+> Vercel no ejecuta aplicaciones Java/Spring Boot como servidor persistente, por
+> eso el backend va en Render.
+
+### 1. Backend en Render
+
+1. Creá el servicio con **New > Blueprint** apuntando a este repositorio (usa
+   `render.yaml`) o **New > Web Service** con *Runtime: Docker*.
+2. Configurá las variables de entorno (el blueprint las pide):
+   - `DB_URL`: URL JDBC de una base **externa** (Render no crea MySQL). Ejemplos:
+     - MySQL/MariaDB: `jdbc:mysql://HOST:3306/DB?serverTimezone=UTC&useSSL=true`
+     - PostgreSQL: `jdbc:postgresql://HOST:5432/DB?sslmode=require`
+   - `DB_USERNAME`, `DB_PASSWORD`
+   - `PRIVATE_KEY`: cadena larga y aleatoria.
+   - `FRONTEND_URL`: dominio de Vercel, sin barra final (ej. `https://tif.vercel.app`).
+   - `COOKIE_SECURE=true`
+   - `GH_CLIENT_ID`, `GH_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (opcionales).
+3. Health check: `/actuator/health`.
+4. El plan free se suspende por inactividad: la primera petición puede tardar
+   alrededor de 50 segundos.
+
+### 2. Frontend en Vercel
+
+1. Importá el repositorio en Vercel y dejá **Root Directory** en la raíz.
+2. El proyecto se configura solo con `vercel.json`:
+   - Install: `npm ci --prefix src/main/resources/static`
+   - Build: `npm --prefix src/main/resources/static run build`
+   - Output: `src/main/resources/static/dist`
+
+   Si Vercel no los toma, cargalos manualmente en *Settings > Build & Development*.
+3. **Editá `vercel.json`** y reemplazá `https://tif-lmjq.onrender.com` por la URL
+   real de tu servicio de Render (aparece en el dashboard). Volvé a desplegar
+   después de cambiarla.
+4. En GitHub/Google OAuth, agregá los callbacks:
+   - `https://<dominio-vercel>/login/oauth2/code/github`
+   - `https://<dominio-vercel>/login/oauth2/code/google`
+
+### 3. Orden recomendado
+
+1. Crear la base externa y cargar `DB_*` en Render.
+2. Desplegar el backend y verificar `https://<render>/actuator/health` = `UP`.
+3. Actualizar `vercel.json` con la URL de Render y desplegar Vercel.
+4. Cargar `FRONTEND_URL` en Render con el dominio final de Vercel y redeploy.
+5. Registrar los callbacks OAuth con el dominio de Vercel.
+
+### Problemas típicos
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| Render falla al arrancar con `Could not resolve placeholder 'PRIVATE_KEY'` | Falta la variable | Definí `PRIVATE_KEY` |
+| Render no conecta a la base | `DB_URL` con `localhost` o host privado | Usá el host público de tu proveedor |
+| `redirect_uri_mismatch` | `FRONTEND_URL` no coincide | Cargá el dominio exacto de Vercel, sin `/` final |
+| Login OK pero `/api/me` da 401 | El proxy de Vercel apunta a otro backend | Corregí la URL en `vercel.json` y redeploy |
+| Vercel falla en `npm ci` | `package-lock.json` desactualizado | `npm install --prefix src/main/resources/static` y commitear el lock |
+| La primera petición da 504 y el reintento funciona | Render free estaba dormido (~50 s) | Usá el botón *Reintentar*; para evitarlo, un plan pago o un ping periódico |
 
 ---
 
