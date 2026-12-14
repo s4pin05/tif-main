@@ -1,0 +1,25 @@
+meta {
+  name: Regla 3 - Dominio Cancelar Venta Ya Cancelada (Error 400)
+  type: http
+  seq: 5
+}
+
+put {
+  url: http://localhost:8080/api/ventas/5/cancelar
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "motivo": "Intento de cancelar nuevamente una venta que ya está cancelada."
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

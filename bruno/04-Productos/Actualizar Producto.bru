@@ -1,0 +1,31 @@
+meta {
+  name: Actualizar Producto
+  type: http
+  seq: 7
+}
+
+put {
+  url: http://localhost:8080/api/productos/1
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "codigo": "PROD-001",
+    "nombre": "Notebook Lenovo ThinkPad E14 Gen 6",
+    "descripcion": "Intel Core i7, 16 GB RAM, SSD 1 TB",
+    "categoria": "Informática",
+    "precioUnitario": 1350000.0,
+    "stock": 12,
+    "activo": true
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Crear Venta
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8080/api/ventas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "compradorId": 3,
+    "vendedorId": 1,
+    "productoId": 2,
+    "cantidad": 3,
+    "descuentoPorcentaje": 5.0,
+    "medioPago": "TARJETA_CREDITO",
+    "cuotas": 6,
+    "observaciones": "Venta registrada desde la colección Bruno."
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

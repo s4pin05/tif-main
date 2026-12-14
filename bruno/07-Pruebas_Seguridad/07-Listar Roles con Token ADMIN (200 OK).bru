@@ -1,0 +1,15 @@
+meta {
+  name: 07-Listar Roles con Token ADMIN (200 OK)
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:8080/api/roles
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

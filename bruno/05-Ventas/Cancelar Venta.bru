@@ -1,0 +1,25 @@
+meta {
+  name: Cancelar Venta
+  type: http
+  seq: 11
+}
+
+put {
+  url: http://localhost:8080/api/ventas/4/cancelar
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "motivo": "El comprador solicitó la cancelación antes de la entrega."
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

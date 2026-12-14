@@ -1,0 +1,32 @@
+meta {
+  name: Crear Vendedor
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8080/api/vendedores
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nombre": "Andrés",
+    "apellido": "Molina",
+    "dni": "36777888",
+    "legajo": "VEN-005",
+    "email": "andres.molina@ventas.com",
+    "telefono": "1188990011",
+    "comisionPorcentaje": 6.5,
+    "activo": true
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Eliminar Venta
+  type: http
+  seq: 12
+}
+
+delete {
+  url: http://localhost:8080/api/ventas/1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

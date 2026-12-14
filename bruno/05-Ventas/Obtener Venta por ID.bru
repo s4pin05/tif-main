@@ -1,0 +1,15 @@
+meta {
+  name: Obtener Venta por ID
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:8080/api/ventas/1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

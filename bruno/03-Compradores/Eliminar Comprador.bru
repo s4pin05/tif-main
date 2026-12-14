@@ -1,0 +1,15 @@
+meta {
+  name: Eliminar Comprador
+  type: http
+  seq: 7
+}
+
+delete {
+  url: http://localhost:8080/api/compradores/4
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

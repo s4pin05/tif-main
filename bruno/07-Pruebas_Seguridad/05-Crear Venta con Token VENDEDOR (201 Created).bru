@@ -1,0 +1,32 @@
+meta {
+  name: 05-Crear Venta con Token VENDEDOR (201 Created)
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://localhost:8080/api/ventas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "compradorId": 3,
+    "vendedorId": 1,
+    "productoId": 2,
+    "cantidad": 1,
+    "descuentoPorcentaje": 0.0,
+    "medioPago": "TARJETA_CREDITO",
+    "cuotas": 3,
+    "observaciones": "Venta registrada por un usuario con rol VENDEDOR."
+  }
+}
+
+auth:bearer {
+  token: {{token_vendedor}}
+}

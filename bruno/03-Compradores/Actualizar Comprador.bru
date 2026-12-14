@@ -1,0 +1,32 @@
+meta {
+  name: Actualizar Comprador
+  type: http
+  seq: 6
+}
+
+put {
+  url: http://localhost:8080/api/compradores/1
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nombre": "Sofía",
+    "apellido": "Pérez",
+    "dni": "35111222",
+    "email": "sofia.perez@nuevo-mail.com",
+    "telefono": "1144332299",
+    "direccion": "Av. Rivadavia 1234, CABA",
+    "categoria": "MINORISTA",
+    "fechaAlta": "2026-03-15"
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Obtener Vendedor por Legajo
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:8080/api/vendedores/legajo/VEN-001
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

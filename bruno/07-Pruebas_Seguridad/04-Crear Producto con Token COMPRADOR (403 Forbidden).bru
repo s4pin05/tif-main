@@ -1,0 +1,31 @@
+meta {
+  name: 04-Crear Producto con Token COMPRADOR (403 Forbidden)
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:8080/api/productos
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "codigo": "PROD-999",
+    "nombre": "Producto No Autorizado",
+    "descripcion": "Intento de alta con rol COMPRADOR",
+    "categoria": "Pruebas",
+    "precioUnitario": 1000.0,
+    "stock": 1,
+    "activo": true
+  }
+}
+
+auth:bearer {
+  token: {{token_comprador}}
+}

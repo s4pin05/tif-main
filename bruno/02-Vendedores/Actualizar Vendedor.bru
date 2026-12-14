@@ -1,0 +1,32 @@
+meta {
+  name: Actualizar Vendedor
+  type: http
+  seq: 6
+}
+
+put {
+  url: http://localhost:8080/api/vendedores/1
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nombre": "Lucía",
+    "apellido": "Fernández",
+    "dni": "30111222",
+    "legajo": "VEN-001",
+    "email": "lucia.fernandez@ventas.com",
+    "telefono": "1144556699",
+    "comisionPorcentaje": 6.0,
+    "activo": true
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Listar Vendedores
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8080/api/vendedores
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

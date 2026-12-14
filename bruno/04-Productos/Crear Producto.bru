@@ -1,0 +1,31 @@
+meta {
+  name: Crear Producto
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8080/api/productos
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "codigo": "PROD-007",
+    "nombre": "Webcam Logitech Brio 4K",
+    "descripcion": "Cámara 4K UHD con HDR y micrófonos duales",
+    "categoria": "Periféricos",
+    "precioUnitario": 185000.0,
+    "stock": 12,
+    "activo": true
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Regla 4 - Service Stock Insuficiente (Error 409)
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:8080/api/ventas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "compradorId": 1,
+    "vendedorId": 1,
+    "productoId": 5,
+    "cantidad": 50,
+    "descuentoPorcentaje": 0.0,
+    "medioPago": "TARJETA_DEBITO",
+    "cuotas": 1,
+    "observaciones": "Debe fallar: el producto PROD-005 tiene stock 10 y se solicitan 50 unidades."
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

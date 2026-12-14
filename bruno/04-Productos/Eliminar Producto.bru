@@ -1,0 +1,15 @@
+meta {
+  name: Eliminar Producto
+  type: http
+  seq: 8
+}
+
+delete {
+  url: http://localhost:8080/api/productos/6
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

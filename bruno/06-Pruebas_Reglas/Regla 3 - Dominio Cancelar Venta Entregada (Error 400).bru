@@ -1,0 +1,25 @@
+meta {
+  name: Regla 3 - Dominio Cancelar Venta Entregada (Error 400)
+  type: http
+  seq: 4
+}
+
+put {
+  url: http://localhost:8080/api/ventas/2/cancelar
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "motivo": "Intento de cancelar una venta que ya fue entregada al comprador."
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

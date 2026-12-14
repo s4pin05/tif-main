@@ -1,0 +1,15 @@
+meta {
+  name: Listar Compradores por Categoria
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:8080/api/compradores/categoria/MAYORISTA
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Regla 2 - ResponseDTO Liquidacion y Alerta (Exito 201)
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8080/api/ventas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "compradorId": 3,
+    "vendedorId": 1,
+    "productoId": 2,
+    "cantidad": 2,
+    "descuentoPorcentaje": 5.0,
+    "medioPago": "TARJETA_CREDITO",
+    "cuotas": 6,
+    "observaciones": "Debe devolver subtotal 560000, IVA 111720 y total 643720."
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

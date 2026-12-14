@@ -1,0 +1,15 @@
+meta {
+  name: Listar Productos Activos
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:8080/api/productos/activos
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Actualizar Venta
+  type: http
+  seq: 8
+}
+
+put {
+  url: http://localhost:8080/api/ventas/4
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "compradorId": 1,
+    "vendedorId": 2,
+    "productoId": 5,
+    "cantidad": 1,
+    "descuentoPorcentaje": 10.0,
+    "medioPago": "TARJETA_CREDITO",
+    "cuotas": 3,
+    "observaciones": "Venta actualizada: descuento ajustado al 10%."
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

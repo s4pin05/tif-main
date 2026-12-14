@@ -1,0 +1,22 @@
+meta {
+  name: 03-Login COMPRADOR - Sofia (Obtener Token)
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8080/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "comprador.sofia",
+    "password": "1234"
+  }
+}
+
+vars:post-response {
+  token_comprador: res.body.jwt
+}

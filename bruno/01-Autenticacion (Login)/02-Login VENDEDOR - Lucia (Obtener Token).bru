@@ -1,0 +1,22 @@
+meta {
+  name: 02-Login VENDEDOR - Lucia (Obtener Token)
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8080/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "vendedor.lucia",
+    "password": "1234"
+  }
+}
+
+vars:post-response {
+  token_vendedor: res.body.jwt
+}

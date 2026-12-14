@@ -1,0 +1,32 @@
+meta {
+  name: 03-Crear Vendedor con Token VENDEDOR (403 Forbidden)
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8080/api/vendedores
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nombre": "Intento",
+    "apellido": "No Autorizado",
+    "dni": "30999888",
+    "legajo": "VEN-999",
+    "email": "intento.no.autorizado@ventas.com",
+    "telefono": "1100000000",
+    "comisionPorcentaje": 5.0,
+    "activo": true
+  }
+}
+
+auth:bearer {
+  token: {{token_vendedor}}
+}

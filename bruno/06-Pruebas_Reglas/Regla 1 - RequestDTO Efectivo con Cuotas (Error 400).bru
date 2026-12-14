@@ -1,0 +1,32 @@
+meta {
+  name: Regla 1 - RequestDTO Efectivo con Cuotas (Error 400)
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8080/api/ventas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "compradorId": 3,
+    "vendedorId": 1,
+    "productoId": 3,
+    "cantidad": 1,
+    "descuentoPorcentaje": 0.0,
+    "medioPago": "EFECTIVO",
+    "cuotas": 3,
+    "observaciones": "Debe fallar: el efectivo solo admite 1 cuota."
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

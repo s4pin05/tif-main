@@ -1,0 +1,15 @@
+meta {
+  name: 06-Listar Usuarios con Token ADMIN (200 OK)
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:8080/api/users
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

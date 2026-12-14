@@ -1,0 +1,15 @@
+meta {
+  name: Listar Ventas por Producto
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:8080/api/ventas/producto/2
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Regla 1 - RequestDTO Credito 13 Cuotas (Error 400)
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8080/api/ventas
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "compradorId": 3,
+    "vendedorId": 1,
+    "productoId": 3,
+    "cantidad": 1,
+    "descuentoPorcentaje": 0.0,
+    "medioPago": "TARJETA_CREDITO",
+    "cuotas": 13,
+    "observaciones": "Debe fallar: la tarjeta de crédito admite hasta 12 cuotas."
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}

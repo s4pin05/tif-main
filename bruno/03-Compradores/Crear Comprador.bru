@@ -1,0 +1,32 @@
+meta {
+  name: Crear Comprador
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8080/api/compradores
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "nombre": "Camila",
+    "apellido": "Torres",
+    "dni": "38444555",
+    "email": "camila.torres@gmail.com",
+    "telefono": "1199001122",
+    "direccion": "Mitre 321, La Plata",
+    "categoria": "MINORISTA",
+    "fechaAlta": "2026-11-01"
+  }
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
