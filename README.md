@@ -715,6 +715,13 @@ curl.exe -s -X POST http://localhost:8080/auth/login `
 curl.exe -s -X GET http://localhost:8080/api/productos `
   -H "Authorization: Bearer <PEGAR_jwt>"
 ```
+
+### Despliegue en Render y Vercel
+
+- **Render** usa el `Dockerfile` de la raíz y requiere Java 21. Configurá `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `GH_CLIENT_ID`, `GH_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `PRIVATE_KEY` en las variables de entorno del servicio.
+- **Vercel** debe usar la raíz del repositorio como *Root Directory*. El `vercel.json` raíz instala y compila el frontend alojado en `src/main/resources/static` y reenvía API y OAuth al backend `https://tif-lmjq.onrender.com`.
+- En Render, definí `FRONTEND_URL` con el dominio HTTPS asignado por Vercel. Configurá en GitHub y Google las URLs de callback `https://<dominio-vercel>/login/oauth2/code/github` y `https://<dominio-vercel>/login/oauth2/code/google`, respectivamente.
+
 ---
 
 ## Endpoints de la API

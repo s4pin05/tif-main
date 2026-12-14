@@ -1,0 +1,10 @@
+{
+  "installCommand": "npm ci --prefix src/main/resources/static",
+  "buildCommand": "npm --prefix src/main/resources/static run build",
+  "outputDirectory": "src/main/resources/static/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://tif-lmjq.onrender.com/api/:path*" },
+    { "source": "/oauth2/:path*", "destination": "https://tif-lmjq.onrender.com/oauth2/:path*" },
+    { "source": "/login/oauth2/:path*", "destination": "https://tif-lmjq.onrender.com/login/oauth2/:path*" }
+  ]
+}
