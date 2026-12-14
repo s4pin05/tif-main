@@ -32,6 +32,15 @@ public class VentaDetalleService implements IVentaDetalleService {
     private final IVendedorRepository vendedorRepository;
     private final IProductoRepository productoRepository;
 
+    private VentaDetalles obtenerVentaPorId(Long id) {
+        return ventaDetalleRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con ID: " + id));
+    }
+
+    private VentaDetalleResponseDTO guardarYConvertir(VentaDetalles venta) {
+        return VentaDetalleResponseDTO.fromEntity(ventaDetalleRepository.save(venta));
+    }
+
     // =========================================================================
     // ÚNICA REGLA DE NEGOCIO EN LA CAPA SERVICE
     // =========================================================================
@@ -110,9 +119,7 @@ public class VentaDetalleService implements IVentaDetalleService {
     @Override
     @Transactional(readOnly = true)
     public VentaDetalleResponseDTO obtenerPorId(Long id) {
-        VentaDetalles venta = ventaDetalleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con ID: " + id));
-        return VentaDetalleResponseDTO.fromEntity(venta);
+        return VentaDetalleResponseDTO.fromEntity(obtenerVentaPorId(id));
     }
 
     @Override
@@ -159,8 +166,7 @@ public class VentaDetalleService implements IVentaDetalleService {
     @Override
     @Transactional
     public VentaDetalleResponseDTO actualizar(Long id, VentaDetalleRequestDTO dto) {
-        VentaDetalles venta = ventaDetalleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con ID: " + id));
+        VentaDetalles venta = obtenerVentaPorId(id);
 
         Comprador comprador = compradorRepository.findById(dto.getCompradorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Comprador no encontrado con ID: " + dto.getCompradorId()));
@@ -184,54 +190,45 @@ public class VentaDetalleService implements IVentaDetalleService {
         venta.setCuotas(dto.getCuotas());
         venta.setObservaciones(dto.getObservaciones());
 
-        VentaDetalles actualizada = ventaDetalleRepository.save(venta);
-        return VentaDetalleResponseDTO.fromEntity(actualizada);
+        return guardarYConvertir(venta);
     }
 
     @Override
     @Transactional
     public VentaDetalleResponseDTO cancelar(Long id, CancelarVentaRequestDTO dto) {
-        VentaDetalles venta = ventaDetalleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con ID: " + id));
+        VentaDetalles venta = obtenerVentaPorId(id);
 
         // Dispara la regla de dominio encapsulada en la entidad VentaDetalles
         venta.cancelar(dto.getMotivo());
 
-        VentaDetalles actualizada = ventaDetalleRepository.save(venta);
-        return VentaDetalleResponseDTO.fromEntity(actualizada);
+        return guardarYConvertir(venta);
     }
 
     @Override
     @Transactional
     public VentaDetalleResponseDTO pagar(Long id) {
-        VentaDetalles venta = ventaDetalleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con ID: " + id));
+        VentaDetalles venta = obtenerVentaPorId(id);
 
         // Dispara la regla de dominio de transición de estado
         venta.marcarPagada();
 
-        VentaDetalles actualizada = ventaDetalleRepository.save(venta);
-        return VentaDetalleResponseDTO.fromEntity(actualizada);
+        return guardarYConvertir(venta);
     }
 
     @Override
     @Transactional
     public VentaDetalleResponseDTO entregar(Long id) {
-        VentaDetalles venta = ventaDetalleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con ID: " + id));
+        VentaDetalles venta = obtenerVentaPorId(id);
 
         // Dispara la regla de dominio de transición de estado
         venta.marcarEntregada();
 
-        VentaDetalles actualizada = ventaDetalleRepository.save(venta);
-        return VentaDetalleResponseDTO.fromEntity(actualizada);
+        return guardarYConvertir(venta);
     }
 
     @Override
     @Transactional
     public void eliminar(Long id) {
-        VentaDetalles venta = ventaDetalleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con ID: " + id));
-        ventaDetalleRepository.delete(venta);
+        ventaDetalleRepository.delete(obtenerVentaPorId(id));
     }
 }
