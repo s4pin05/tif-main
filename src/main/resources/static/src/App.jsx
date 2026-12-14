@@ -103,7 +103,7 @@ export default function App() {
         )}
         {providers.map((provider) => (
           // Navegación completa (no fetch): el flujo OAuth2 necesita redirecciones del navegador
-          <a key={provider} className={`btn ${provider}`} href={`/oauth2/authorization/${provider}`}>
+          <a key={provider} className={`btn ${provider}`} href={`/auth/${provider}`}>
             {PROVIDER_LABELS[provider] ?? `Continuar con ${provider}`}
           </a>
         ))}

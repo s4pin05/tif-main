@@ -806,7 +806,7 @@ La aplicación se despliega en dos partes:
 
 ## Endpoints de la API
 
-Todas las URLs utilizan `http://localhost:8080`. Salvo `POST /auth/login`, todos los endpoints requieren el header:
+Todas las URLs utilizan `http://localhost:8080`. Salvo el login y el inicio de OAuth, los endpoints protegidos requieren el header:
 
 ```http
 Authorization: Bearer <jwt>
@@ -817,6 +817,10 @@ Authorization: Bearer <jwt>
 | Método | Endpoint | Acceso |
 |---|---|---|
 | `POST` | `/auth/login` | Público |
+| `GET` | `/auth/google` | Público; inicia el flujo OAuth de Google |
+| `GET` | `/auth/github` | Público; inicia el flujo OAuth de GitHub |
+
+Los endpoints OAuth redirigen a Spring Security (`/oauth2/authorization/{provider}`), que gestiona el callback y la autenticación con el proveedor.
 
 ### Usuarios, roles y permisos
 
