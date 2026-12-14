@@ -1,10 +1,14 @@
 package ar.edu.centro8.ps.tif.security.config;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Supplier;
 
 import ar.edu.centro8.ps.tif.security.config.filter.JwtTokenValidator;
 import ar.edu.centro8.ps.tif.utils.JwtUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,6 +19,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -35,6 +40,8 @@ import jakarta.servlet.http.HttpServletResponse;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     /** URL pública del frontend (Vercel). Tras el login se vuelve acá. */
     @Value("${app.frontend-url}")
@@ -58,7 +65,20 @@ public class SecurityConfig {
             .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .oauth2Login(oauth -> oauth
                 .defaultSuccessUrl(frontendUrl, true)
-                .failureUrl(frontendUrl + "/?error=login_failed"))
+                .failureHandler((request, response, exception) -> {
+                    // Redirige con el motivo real del fallo para poder diagnosticarlo.
+                    String detail = exception.getClass().getSimpleName();
+                    if (exception instanceof OAuth2AuthenticationException oauthError) {
+                        detail = oauthError.getError().getErrorCode();
+                        if (oauthError.getError().getDescription() != null) {
+                            detail += " - " + oauthError.getError().getDescription();
+                        }
+                    }
+                    log.warn("Fallo el login OAuth2: {}", detail, exception);
+                    String target = frontendUrl + "/?error=login_failed&detail="
+                            + URLEncoder.encode(detail, StandardCharsets.UTF_8);
+                    response.sendRedirect(target);
+                }))
             .logout(logout -> logout
                 .logoutUrl("/api/logout")
                 .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler())

@@ -18,6 +18,7 @@ export default function App() {
   // Si el backend no responde esta lista se ignora; los botones se muestran igual.
   const [providers, setProviders] = useState(["google", "github"]);
   const loginError = new URLSearchParams(window.location.search).get("error");
+  const loginDetail = new URLSearchParams(window.location.search).get("detail");
 
   useEffect(() => {
     fetch("/api/public/providers", { credentials: "include" })
@@ -96,6 +97,7 @@ export default function App() {
         <h1>Iniciá sesión</h1>
         <p className="muted">Elegí un proveedor para continuar.</p>
         {loginError && <p className="error">No se pudo iniciar sesión. Probá de nuevo.</p>}
+        {loginDetail && <p className="muted">Detalle: {loginDetail}</p>}
         {providers.length === 0 && (
           <p className="error">
             No hay proveedores OAuth configurados. Definí GH_CLIENT_ID y/o GOOGLE_CLIENT_ID en el backend.
