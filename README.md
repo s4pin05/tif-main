@@ -1,6 +1,6 @@
 # Sistema de Ventas - API RESTful con Spring Boot y JWT
 
-Aplicación web backend completa construida con **Spring Boot**, **Spring Data JPA**, **Hibernate**, **MySQL**, **Spring Security** y **JWT**, organizada con la misma estructura de capas y convenciones del proyecto **COMBINADO** (`controller`, `dto`, `model`, `repository`, `service`, `security/config`, `utils` y `exception`).
+Aplicación web backend completa construida con **Spring Boot**, **Spring Data JPA**, **Hibernate**, **MySQL**, **Spring Security** y **JWT**, organizada en capas (`controller`, `dto`, `model`, `repository`, `service`, `security/config`, `utils` y `exception`).
 
 El dominio se mantiene intacto respecto del esquema de compra y venta de **TIF**: CRUD completo de **Vendedor**, **Comprador**, **Producto** y **VentaDetalles**, con las cuatro reglas solicitadas:
 
@@ -9,7 +9,7 @@ El dominio se mantiene intacto respecto del esquema de compra y venta de **TIF**
 3. Una regla de dominio en una **entidad del modelo**.
 4. Una única regla de negocio en la capa **Service**.
 
-Además se incorpora el módulo de seguridad **RBAC + JWT** de COMBINADO:
+Además se incorpora un módulo de seguridad **RBAC + JWT**:
 
 - Entidades `UserSec`, `Role` y `Permission`.
 - Login público en `POST /auth/login`.
@@ -171,11 +171,11 @@ tif/
             └── ReglasNegocioYDominioTest.java
 ```
 
-### Convenciones heredadas de COMBINADO
+### Convenciones del proyecto
 
 | Capa | Convención |
 |---|---|
-| **Repository** | Interfaces con prefijo `I`: `IVendedorRepository`, `ICursoRepository`, etc. |
+| **Repository** | Interfaces con prefijo `I`: `IVendedorRepository`, `IProductoRepository`, etc. |
 | **Service** | Interfaz `IXService` + implementación `XService` en el mismo paquete `service` (sin subpaquete `impl`). |
 | **Controller** | Un controlador por recurso, con `@RestController`, `@RequestMapping`, `@CrossOrigin` y `@PreAuthorize`. |
 | **Seguridad** | `security/config/SecurityConfig` y `security/config/filter/JwtTokenValidator`; utilidades en `utils/JwtUtils`. |
@@ -1116,7 +1116,7 @@ Todas las excepciones se traducen a un JSON uniforme:
 
 ## Decisiones de diseño
 
-- **Estructura alineada a COMBINADO**: repositorios con prefijo `I`, interfaces de servicio `IXService` con implementaciones `XService` en el mismo paquete, módulo de seguridad en `security/config`, utilidades en `utils` y precarga en la clase principal.
+- **Estructura por capas**: repositorios con prefijo `I`, interfaces de servicio `IXService` con implementaciones `XService` en el mismo paquete, módulo de seguridad en `security/config`, utilidades en `utils` y precarga en la clase principal.
 - **DTO desacoplados de las entidades**: los controladores de dominio nunca exponen entidades JPA; siempre reciben RequestDTO y devuelven ResponseDTO.
 - **Modelo rico**: la entidad `VentaDetalles` no es anémica; protege sus transiciones de estado con métodos de dominio.
 - **Stock sin mutaciones ocultas**: el stock del producto no se decrementa al vender. La regla de Service calcula el stock disponible restando las unidades comprometidas en ventas no canceladas.
